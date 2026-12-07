@@ -1,0 +1,6 @@
+/* Корневая страница: выбор версии, если JavaScript выключен. */
+.entry-noscript {
+  font: 18px Georgia, serif;
+  text-align: center;
+  margin-top: 40vh;
+}

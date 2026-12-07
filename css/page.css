@@ -1,0 +1,18 @@
+/* Раскладка шапки раздела, когда вступление стоит справа от заголовка. */
+.sec-head--side {
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+  margin-bottom: 28px;
+}
+
+.sec-head--side .sec-title {
+  flex: none;
+  margin-bottom: 0;
+}
+
+.sec-head--side .sec-lead {
+  flex: 1 1 auto;
+  margin: 0 0 0.35em;
+  max-width: 30ch;
+}

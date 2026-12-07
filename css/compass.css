@@ -1,0 +1,210 @@
+/* ТингТаун · компас — бегунок прокрутки листа раздела. */
+.ttc {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: var(--cur-hand, pointer);
+}
+
+.ttc--idle {
+  cursor: default;
+}
+
+.ttc--idle .ttc__ribbon,
+.ttc--idle .ttc__mile,
+.ttc--idle .ttc__end {
+  display: none;
+}
+
+/* бумажная ленточка поверх орнамента */
+.ttc__ribbon {
+  position: absolute;
+  left: 50%;
+  width: var(--ttc-rib, 8px);
+  transform: translateX(-50%);
+  background-color: #f1dcb4;
+  background-image: var(--ttc-paper, url(../m/paper.jpg));
+  background-size: 256px;
+  box-shadow: 0 0 0 1px #6b4423, 0 1px 4px rgba(0, 0, 0, 0.45);
+  border-radius: 2px;
+}
+
+.ttc__path {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(#3a2414 0 3px, transparent 3px 8px);
+}
+
+.ttc__done {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2.4px;
+  transform: translateX(-50%);
+  background: #3a2414;
+  border-radius: 1px;
+}
+
+/* «С» и «Ю» на концах пути */
+.ttc__end {
+  position: absolute;
+  left: 50%;
+  width: var(--ttc-end, 24px);
+  height: var(--ttc-end, 24px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #efdcb8;
+  box-shadow: 0 0 0 1.4px #3a2414, 0 2px 4px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 400 calc(var(--ttc-end, 24px) * 0.72) / 1 var(--hand);
+  color: #3a2414;
+  padding-bottom: 2px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* вехи: ромбик, пройденная — залита чернилами */
+.ttc__mile {
+  position: absolute;
+  left: 50%;
+  width: var(--ttc-hit, 22px);
+  height: var(--ttc-hit, 22px);
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: var(--cur-hand, pointer);
+  z-index: 1;
+}
+
+/* вехи — светлые эллипсы-«жемчужины» поверх ленточки */
+.ttc__mile::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ttc-ew, 15px);
+  height: var(--ttc-eh, 9px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #fffaf0, #f3dfb6 70%);
+  border: 1.2px solid #8a5a30;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 1.5px rgba(255, 244, 220, 0.55), 0 0 6px 1px rgba(255, 236, 190, 0.75);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.ttc__mile--done::before {
+  background: radial-gradient(ellipse at 50% 35%, #fffdf6, #f8e7c2 70%);
+  border-color: #3a2414;
+  box-shadow: 0 0 0 1.5px rgba(255, 244, 220, 0.75), 0 0 9px 2px rgba(255, 236, 190, 0.95);
+}
+
+.ttc__mile:hover::before,
+.ttc__mile:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1.3);
+}
+
+.ttc__mile:focus-visible {
+  outline: 2px dashed #f1dcb6;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* компас */
+.ttc__knob {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--ttc-knob, 34px);
+  height: var(--ttc-knob, 34px);
+  margin-left: calc(var(--ttc-knob, 34px) / -2);
+  margin-top: calc(var(--ttc-knob, 34px) / -2);
+  z-index: 2;
+  cursor: grab;
+  border-radius: 50%;
+  outline: none;
+  touch-action: none;
+}
+
+.ttc__knob::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--ttc-knob, 34px) - 44px) / 2);
+  border-radius: 50%;
+} /* зона касания не меньше 44 px */
+
+.ttc__knob svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+  transition: transform 0.2s;
+}
+
+.ttc__knob:hover svg,
+.ttc--drag .ttc__knob svg {
+  transform: scale(1.15);
+}
+
+.ttc--drag,
+.ttc--drag .ttc__knob {
+  cursor: grabbing;
+}
+
+.ttc__knob:focus-visible svg {
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 0 #f1dcb6) drop-shadow(0 0 3px #f1dcb6) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+.ttc--idle .ttc__knob {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.ttc--idle .ttc__knob:hover svg {
+  transform: none;
+}
+
+/* подпись слева от компаса или вехи */
+.ttc__label {
+  position: absolute;
+  right: calc(50% + var(--ttc-knob, 34px) / 2 + 8px);
+  top: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  max-width: min(320px, 60vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #f3e2bf;
+  border: 1px solid #b88d58;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  padding: 3px 12px 5px;
+  font: 400 var(--ttc-lfs, 24px) / 1.1 var(--hand);
+  color: #3a2414;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ttc__label--on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ttc__knob svg,
+  .ttc__mile::before,
+  .ttc__label {
+    transition: none;
+  }
+}
