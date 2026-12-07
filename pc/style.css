@@ -46,7 +46,7 @@ canvas.waves{position:absolute;pointer-events:none}
 .clip{position:absolute;background-image:url(map.jpg);background-size:1858px 1357px;background-repeat:no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 64%,transparent 100%);mask-image:radial-gradient(closest-side,#000 64%,transparent 100%);pointer-events:none}
 #tree{position:absolute;-webkit-mask-image:radial-gradient(ellipse 48% 44% at 50% 42%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 48% 44% at 50% 42%,#000 55%,transparent 100%);pointer-events:none}
 #tree i{position:absolute;width:120px;height:110px;margin:-55px 0 0 -60px;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);mix-blend-mode:multiply;opacity:.75;animation:wash var(--d) ease-in-out infinite alternate}
-#treeGlow{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,170,.9),rgba(255,206,150,.35) 55%,transparent);mix-blend-mode:screen;opacity:calc(.35 + var(--g,0)*.5);animation:tglow 4.5s ease-in-out infinite alternate}
+#treeGlow{position:absolute;pointer-events:auto;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,170,.9),rgba(255,206,150,.35) 55%,transparent);mix-blend-mode:screen;opacity:calc(.35 + var(--g,0)*.5);animation:tglow 4.5s ease-in-out infinite alternate}
 @keyframes tglow{from{transform:scale(.92)}to{transform:scale(1.06)}}
 #tree .ts{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,#fffbea 0,rgba(255,236,190,.9) 25%,rgba(255,236,190,0) 65%);mix-blend-mode:screen;opacity:0;animation:tw 3.4s ease-in-out infinite}
 #tree i:nth-child(2n){animation-direction:alternate-reverse}
@@ -117,7 +117,7 @@ canvas.waves{position:absolute;pointer-events:none}
 .d.on .wheel>div{animation:rot 5s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
 .beam{position:absolute;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,236,170,0) 0deg,rgba(255,236,170,.75) 10deg,rgba(255,236,170,0) 26deg,rgba(255,236,170,0) 180deg,rgba(255,236,170,.6) 190deg,rgba(255,236,170,0) 206deg);-webkit-mask-image:radial-gradient(closest-side,#000 8%,rgba(0,0,0,.5) 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 8%,rgba(0,0,0,.5) 55%,transparent 100%);mix-blend-mode:screen;animation:rot 6s linear infinite}
-svg.hits{position:absolute;left:0;top:0;width:1858px;height:1357px}
+svg.hits{position:absolute;left:0;top:0;width:1858px;height:1357px;pointer-events:none}
 svg.hits polygon{fill:transparent;pointer-events:all}
 svg.hits .go{cursor:var(--cur-hand)}
 svg.hits #hVerih{cursor:var(--cur-feather)}
@@ -208,7 +208,7 @@ svg.hits #hVerih{cursor:var(--cur-feather)}
 #pback span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;padding:2px 10px 5px;border-radius:12px;background:rgba(243,220,180,.92);box-shadow:0 2px 6px rgba(60,30,10,.25);color:var(--ink);font:400 22px/1 var(--hand);white-space:nowrap}
 @media (max-width:1180px){#page{--gut:170px}#pinner{padding-right:40px}#pinner .sec-chapter__title{font-size:30px}}
 @media (prefers-reduced-motion:reduce){#page{transition:none}#pside .img{transform:none!important}#phead .sec-head{animation:none}}
-@media (prefers-reduced-motion:reduce){#tree i,.spark,.beam,.fx,.fx *{animation:none!important}.d,.tile{transition:none}}
+@media (prefers-reduced-motion:reduce){#treeGlow,#treeGlow::after,#tree .ts,#tree i,.spark,.beam,.fx,.fx *{animation:none!important}.d,.tile{transition:none}}
 
 /* Бывшие инлайн-стили разметки карты (пункт 2 аудита). */
 .svg-filters {
@@ -259,6 +259,73 @@ svg.hits #hVerih{cursor:var(--cur-feather)}
 #tree i:nth-child(10) { --c: #e2b467; left: 18%; top: 28%; --d: 12s; }
 #tree i:nth-child(11) { --c: #e48f45; left: 56%; top: 52%; --d: 10s; }
 #tree i:nth-child(12) { --c: #a7b7c2; left: 34%; top: 40%; --d: 15s; }
+
+/* Цветное дерево: в покое тихо мерцает; при наведении пятна остаются пастельными,
+   более прозрачными и мягкими, но заметнее переливаются. Без ореола и обводки. */
+#treeGlow:hover + #tree i {
+  width: 132px;
+  height: 122px;
+  margin: -61px 0 0 -66px;
+  filter: blur(2.2px) drop-shadow(0 0 6px color-mix(in srgb, var(--c) 35%, transparent));
+  animation-name: wash-on;
+  animation-duration: 2.6s;
+}
+
+#treeGlow:hover + #tree .ts {
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  animation-duration: 1.3s;
+  background: radial-gradient(circle, #fffdf6 0, rgba(255, 236, 190, 1) 28%, rgba(255, 214, 150, 0) 70%);
+  filter: drop-shadow(0 0 4px rgba(255, 214, 150, 0.9));
+}
+
+#treeGlow:hover + #tree .ts::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: -9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf6 0, rgba(255, 236, 190, 0.95) 30%, rgba(255, 214, 150, 0) 70%);
+  mix-blend-mode: screen;
+  animation: tw 1.7s ease-in-out infinite;
+  animation-delay: inherit;
+  pointer-events: none;
+}
+
+#treeGlow:hover + #tree .ts:nth-child(odd)::before {
+  left: -12px;
+  top: 10px;
+  animation-delay: -0.7s;
+}
+
+#treeGlow:hover + #tree .ts:nth-child(even)::before {
+  animation-delay: -1.3s;
+}
+
+@keyframes wash-on {
+  0% { transform: translate(-18px, 10px) scale(0.7); opacity: 0.18; }
+  40% { opacity: 0.4; }
+  100% { transform: translate(20px, -16px) scale(1.38); opacity: 0.28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #treeGlow:hover + #tree i {
+    animation: none !important;
+    filter: blur(2.2px);
+    opacity: 0.38;
+    transform: none;
+  }
+
+  #treeGlow:hover + #tree .ts,
+  #treeGlow:hover + #tree .ts::before {
+    animation: none !important;
+    opacity: 0.75;
+    transform: none;
+  }
+}
 
 #verihG .vb {
   left: 1439px;
