@@ -66,15 +66,7 @@
   <div id="prail"></div>
 </section>
 <button id="pback" hidden type="button" aria-label="Вернуться к карте"><span>к карте</span></button>
-<script>
-/* switch between the computer map and the phone drum */
-window.ttSwitch=function(v){
-  try{sessionStorage.setItem('ttView',v)}catch(e){}
-  var q=location.search.replace(/[?&]v=(pc|m)/g,'').replace(/^&/,'?');
-  if(q==='?')q='';
-  location.assign('../'+v+'/index.html'+q+location.hash);
-};
-</script>
+<script src="../view-switch.js"></script>
 <script src="../content.js"></script>
 <script src="../page.js"></script>
 <script src="../compass.js"></script>

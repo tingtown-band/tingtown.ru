@@ -5,20 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ТингТаун</title>
 <link rel="stylesheet" href="css/entry.css">
-<script>
-/* the entrance: picks the computer map or the phone drum
-   (ordinary navigation — works on GitHub Pages and from a folder) */
-(function(){
-  var w=innerWidth,h=innerHeight,coarse=false,v;
-  try{coarse=matchMedia('(pointer:coarse)').matches}catch(e){}
-  v=(w<760||(coarse&&Math.min(w,h)<600))?'m':'pc';
-  try{var s=sessionStorage.getItem('ttView');if(s==='m'||s==='pc')v=s}catch(e){}
-  var q=location.search.match(/[?&]v=(pc|m)\b/); if(q) v=q[1];
-  var search=location.search.replace(/[?&]v=(pc|m)\b/g,'').replace(/^&/,'?');
-  if(search==='?')search='';
-  location.replace(v+'/index.html'+search+location.hash);
-})();
-</script>
+<script src="view-switch.js"></script>
 </head>
 <body>
 <noscript>
