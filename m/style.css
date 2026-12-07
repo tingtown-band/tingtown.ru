@@ -11,13 +11,10 @@
 html,body{height:100%}
 body{margin:0;background:#1d1008;color:var(--ink);font:17px/1.55 var(--text);overflow:hidden;-webkit-tap-highlight-color:transparent}
 #app{position:fixed;inset:0;overflow:hidden;background:var(--dark);user-select:none;-webkit-user-select:none}
-/* on a computer the phone view sits in a phone-sized frame, with a way back to the map */
-#toPc{display:none}
+/* on a computer the phone view sits in a phone-sized frame */
 @media (min-width:640px){
   body{display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
   #app{position:relative;inset:auto;width:390px;height:min(844px,calc(100vh - 40px));border-radius:38px;box-shadow:0 0 0 10px #140b06,0 0 0 11px #4a2c18,0 30px 60px rgba(0,0,0,.6);flex:none}
-  #toPc{display:block;position:fixed;left:20px;top:20px;z-index:30;border:1px solid #b88d58;background:#f5cb9a;color:#3a2414;font:400 24px/1 var(--hand);padding:8px 16px 10px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-  #toPc:focus-visible{outline:2px dashed #f1dcb6;outline-offset:3px}
 }
 .screen{position:absolute;inset:0}
 [hidden]{display:none!important}

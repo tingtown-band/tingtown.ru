@@ -27,8 +27,6 @@ body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.45 var(--text)
 #zoom button{width:40px;height:40px;border-radius:50%;border:1px solid #8a6a46;background:rgba(239,224,191,.92);color:#3a2414;font:22px/1 Georgia,serif;cursor:var(--cur-hand);box-shadow:0 3px 8px rgba(0,0,0,.3)}
 #zoom button:focus-visible{outline:2px solid #8a4a1e;outline-offset:2px}
 #zoom button[disabled]{opacity:.45}
-#toM{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;border:1px solid #8a6a46;background:rgba(239,224,191,.92);color:#3a2414;font:400 22px/1 var(--hand);padding:6px 14px 8px;cursor:var(--cur-hand);box-shadow:0 3px 8px rgba(0,0,0,.3)}
-#toM:focus-visible{outline:2px solid #8a4a1e;outline-offset:2px}
 #cv>img.bg{display:block;width:3226px;height:1814px}
 .sprite{position:absolute;mix-blend-mode:multiply;pointer-events:none}
 #ship1,#ship2{left:0;top:0;transform-origin:0 0}

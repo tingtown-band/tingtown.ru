@@ -4,11 +4,8 @@
    Версия собирается из своего <template> в index.html; её картинки, стили и код грузятся
    только при выборе этой версии. При пересечении порога (поворот, изменение окна) страница
    перезагружается на том же адресе и собирается уже другой версией — две версии никогда
-   не работают одновременно и не мешают друг другу.
-   Ручной выбор кнопкой живёт только в этой вкладке (sessionStorage) и снимается,
-   когда окно снова пересечёт порог в сторону этого выбора. */
+   не работают одновременно и не мешают друг другу. */
 (function(){
-  var MANUAL='ttViewManual';
   var DELAY=300;
   var SCRIPTS=['../content.js','../page.js','../compass.js'];
   var timer=0;
@@ -19,16 +16,9 @@
     return (w<760||(coarse&&Math.min(w,h)<600))?'m':'pc';
   }
 
-  function getManual(){
-    try{var s=sessionStorage.getItem(MANUAL);if(s==='m'||s==='pc')return s}catch(e){}
-    return null;
-  }
-  function setManual(v){try{sessionStorage.setItem(MANUAL,v)}catch(e){}}
-  function clearManual(){try{sessionStorage.removeItem(MANUAL)}catch(e){}}
-
   /* старые флаги и ?v= версию больше не закрепляют */
   function forgetLegacy(){
-    try{sessionStorage.removeItem('ttView')}catch(e){}
+    try{sessionStorage.removeItem('ttView');sessionStorage.removeItem('ttViewManual')}catch(e){}
     try{localStorage.removeItem('ttView');localStorage.removeItem('ttViewManual')}catch(e){}
     if(/[?&]v=(pc|m)\b/.test(location.search)){
       var q=location.search.replace(/[?&]v=(pc|m)\b/g,'').replace(/^&/,'?');
@@ -36,11 +26,10 @@
     }
   }
 
-  function loadScripts(list,done){
-    list.forEach(function(src,i){
+  function loadScripts(list){
+    list.forEach(function(src){
       var s=document.createElement('script');
       s.src=src; s.async=false;
-      if(i===list.length-1&&done) s.onload=s.onerror=done;
       document.body.appendChild(s);
     });
   }
@@ -84,31 +73,15 @@
     if(location.hash!==href&&!(href==='#'&&!location.hash)) location.hash=href.slice(1);
   });
 
-  /* кнопки «версия для телефона» / «карта для компьютера» */
-  document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('[data-switch]');
-    if(b) window.ttSwitch(b.getAttribute('data-switch'));
-  });
-
   var current=null;
 
-  window.ttSwitch=function(v){
-    if(v!=='m'&&v!=='pc'||v===current) return;
-    setManual(v);
-    location.reload();
-  };
-
   function onResize(){
-    var detected=detect(),manual=getManual();
-    if(manual){
-      if(detected===manual) clearManual();
-      else return;
-    }
+    var detected=detect();
     if(detected!==current) location.reload();
   }
 
   forgetLegacy();
-  current=getManual()||detect();
+  current=detect();
   build(current);
   addEventListener('resize',function(){
     clearTimeout(timer);
