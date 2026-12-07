@@ -4,3 +4,8 @@
   text-align: center;
   margin-top: 40vh;
 }
+
+/* Пока не пришли стили выбранной версии, страницу не показываем (без вспышки голой разметки). */
+.tt-wait body {
+  visibility: hidden;
+}

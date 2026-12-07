@@ -1,12 +1,16 @@
-/* ТингТаун · выбор версии: карта для компьютера (pc) или барабан для телефона (m).
-   Одно и то же правило на входе, на страницах pc/ и m/, при изменении размера окна
-   и на кнопках переключения. Ручной выбор кнопкой живёт только в этой вкладке
-   (sessionStorage) и снимается, когда окно снова пересечёт порог.
-   Параметр ?v= и localStorage версию не закрепляют: чужая ссылка всегда
-   открывается по правилу устройства. */
+/* ТингТаун · одна страница, две версии: карта для компьютера (pc) и река-барабан для телефона (m).
+   Адрес всегда один — https://tingtown.ru/ (и #раздел, если открыт).
+   Правило: ширина окна < 760 или палец (pointer:coarse) и меньшая сторона < 600 → телефон.
+   Версия собирается из своего <template> в index.html; её картинки, стили и код грузятся
+   только при выборе этой версии. При пересечении порога (поворот, изменение окна) страница
+   перезагружается на том же адресе и собирается уже другой версией — две версии никогда
+   не работают одновременно и не мешают друг другу.
+   Ручной выбор кнопкой живёт только в этой вкладке (sessionStorage) и снимается,
+   когда окно снова пересечёт порог в сторону этого выбора. */
 (function(){
   var MANUAL='ttViewManual';
   var DELAY=300;
+  var SCRIPTS=['../content.js','../page.js','../compass.js'];
   var timer=0;
 
   function detect(){
@@ -15,107 +19,99 @@
     return (w<760||(coarse&&Math.min(w,h)<600))?'m':'pc';
   }
 
-  function here(){
-    var v=document.documentElement.getAttribute('data-view');
-    return (v==='m'||v==='pc')?v:null;
-  }
-
   function getManual(){
     try{var s=sessionStorage.getItem(MANUAL);if(s==='m'||s==='pc')return s}catch(e){}
     return null;
   }
+  function setManual(v){try{sessionStorage.setItem(MANUAL,v)}catch(e){}}
+  function clearManual(){try{sessionStorage.removeItem(MANUAL)}catch(e){}}
 
-  function setManual(v){
-    try{
-      if(v==='m'||v==='pc') sessionStorage.setItem(MANUAL,v);
-      else sessionStorage.removeItem(MANUAL);
-    }catch(e){}
-  }
-
-  function clearManual(){
-    try{sessionStorage.removeItem(MANUAL)}catch(e){}
-  }
-
-  /* старые флаги не читаем: иначе ссылка или прошлый визит залипают */
+  /* старые флаги и ?v= версию больше не закрепляют */
   function forgetLegacy(){
     try{sessionStorage.removeItem('ttView')}catch(e){}
-    try{
-      localStorage.removeItem('ttView');
-      localStorage.removeItem('ttViewManual');
-    }catch(e){}
-  }
-
-  function queryWithoutV(){
-    var q=location.search.replace(/[?&]v=(pc|m)\b/g,'').replace(/^&/,'?');
-    return q==='?'?'':q;
-  }
-
-  /* Сохраняем имя страницы (index.html или подстраница), query без ?v= и hash.
-     Относительный путь, чтобы открытие с диска (file://) не ломалось. */
-  function urlFor(v){
-    var tail=queryWithoutV()+location.hash;
-    var m=location.pathname.match(/\/(pc|m)\/([^/]*)$/);
-    if(here()&&m) return '../'+v+'/'+m[2]+tail;
-    if(here()) return '../'+v+'/index.html'+tail;
-    return v+'/index.html'+tail;
-  }
-
-  function go(v,replace){
-    if(v!=='m'&&v!=='pc') return;
-    if(v===here()) return;
-    var url=urlFor(v);
-    if(replace) location.replace(url); else location.assign(url);
-  }
-
-  function wanted(){
-    return getManual()||detect();
-  }
-
-  function enter(){
-    forgetLegacy();
-    location.replace(urlFor(wanted()));
-  }
-
-  /* На pc/ и m/: перейти на подходящую версию, если в этой вкладке
-     не было ручного выбора. ?v= игнорируется и убирается из адреса. */
-  function syncOnLoad(){
-    forgetLegacy();
-    var view=here();
-    var target=wanted();
-    if(target!==view){
-      go(target,true);
-      return;
-    }
+    try{localStorage.removeItem('ttView');localStorage.removeItem('ttViewManual')}catch(e){}
     if(/[?&]v=(pc|m)\b/.test(location.search)){
-      try{history.replaceState(null,'',location.pathname+queryWithoutV()+location.hash)}catch(e){}
+      var q=location.search.replace(/[?&]v=(pc|m)\b/g,'').replace(/^&/,'?');
+      try{history.replaceState(null,'',location.pathname+(q==='?'?'':q)+location.hash)}catch(e){}
     }
   }
+
+  function loadScripts(list,done){
+    list.forEach(function(src,i){
+      var s=document.createElement('script');
+      s.src=src; s.async=false;
+      if(i===list.length-1&&done) s.onload=s.onerror=done;
+      document.body.appendChild(s);
+    });
+  }
+
+  function build(v){
+    var html=document.documentElement;
+    html.setAttribute('data-view',v);
+    html.classList.add('tt-wait');
+    /* пути картинок, стилей и кода версии — от её папки, как было в pc/ и m/ */
+    var base=document.createElement('base');
+    base.href=v+'/';
+    document.head.insertBefore(base,document.head.firstChild);
+
+    var links=document.getElementById('tt-head-'+v).content.cloneNode(true);
+    var css=links.querySelector('link');
+    var shown=false;
+    function show(){if(!shown){shown=true;html.classList.remove('tt-wait')}}
+    css.addEventListener('load',show); css.addEventListener('error',show);
+    setTimeout(show,4000);
+    document.head.appendChild(links);
+
+    var tpl=document.getElementById('tt-view-'+v);
+    document.body.insertBefore(tpl.content.cloneNode(true),tpl);
+
+    /* из папки (file://) маски и волны карты берём встроенными: иначе браузер не даёт читать их пиксели */
+    var list=SCRIPTS.slice();
+    if(v==='pc'&&location.protocol==='file:') list.push('masks.js');
+    list.push('app.js');
+    loadScripts(list);
+  }
+
+  /* Ссылки «#раздел» и «#» внутри страницы: с <base> браузер увёл бы их в папку версии.
+     Делаем то же, что они делали без <base>, — меняем только якорь. */
+  document.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||a.target) return;
+    var href=a.getAttribute('href');
+    if(href.charAt(0)!=='#') return;
+    e.preventDefault();
+    if(location.hash!==href&&!(href==='#'&&!location.hash)) location.hash=href.slice(1);
+  });
+
+  /* кнопки «версия для телефона» / «карта для компьютера» */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-switch]');
+    if(b) window.ttSwitch(b.getAttribute('data-switch'));
+  });
+
+  var current=null;
 
   window.ttSwitch=function(v){
-    if(v!=='m'&&v!=='pc') return;
-    if(v===here()) return;
+    if(v!=='m'&&v!=='pc'||v===current) return;
     setManual(v);
-    go(v,false);
+    location.reload();
   };
 
   function onResize(){
-    var view=here();
-    if(!view) return;
-    var detected=detect();
-    var manual=getManual();
+    var detected=detect(),manual=getManual();
     if(manual){
       if(detected===manual) clearManual();
       else return;
     }
-    if(detected!==view) go(detected,true);
+    if(detected!==current) location.reload();
   }
 
-  if(!here()) enter();
-  else{
-    syncOnLoad();
-    addEventListener('resize',function(){
-      clearTimeout(timer);
-      timer=setTimeout(onResize,DELAY);
-    });
-  }
+  forgetLegacy();
+  current=getManual()||detect();
+  build(current);
+  addEventListener('resize',function(){
+    clearTimeout(timer);
+    timer=setTimeout(onResize,DELAY);
+  });
 })();
