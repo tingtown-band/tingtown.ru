@@ -7,7 +7,7 @@
    не работают одновременно и не мешают друг другу. */
 (function(){
   var DELAY=300;
-  var SCRIPTS=['../content.js','../page.js','../compass.js'];
+  var SCRIPTS=['../content.js','../content-data.js','../page.js','../compass.js'];
   var timer=0;
 
   function detect(){
@@ -26,10 +26,11 @@
     }
   }
 
-  function loadScripts(list){
-    list.forEach(function(src){
+  function loadScripts(list,done){
+    list.forEach(function(src,i){
       var s=document.createElement('script');
       s.src=src; s.async=false;
+      if(done&&i===list.length-1) s.onload=s.onerror=done;
       document.body.appendChild(s);
     });
   }
@@ -57,8 +58,12 @@
     /* из папки (file://) маски и волны карты берём встроенными: иначе браузер не даёт читать их пиксели */
     var list=SCRIPTS.slice();
     if(v==='pc'&&location.protocol==='file:') list.push('masks.js');
-    list.push('app.js');
-    loadScripts(list);
+    /* сначала общие скрипты и наполнение из content/*.json (при сбое — стартовые тексты content.js), потом сама версия */
+    loadScripts(list,function(){
+      var ready=window.TTContent?TTContent.ready:null;
+      var go=function(){loadScripts(['app.js'])};
+      if(ready&&ready.then) ready.then(go,go); else go();
+    });
   }
 
   /* Ссылки «#раздел» и «#» внутри страницы: с <base> браузер увёл бы их в папку версии.

@@ -6,20 +6,36 @@
      {img:'путь', alt:'что на картинке', cap:'подпись'} — картинка с подписью
      {links:[['Яндекс Музыка','https://…'], …]}         — ряд кнопок-ссылок (открываются в новой вкладке)
      {quote:'текст', who:'кто сказал'}                 — цитата
-   Поле c — карточки (альбомы, видео, работы); пока это заглушки с названием. */
+     {album:{title,year,cover,tracks:[…],links:[[…]]}}  — альбом: обложка, список треков, кнопки-ссылки
+   Поле c — карточки (видео, работы, события): строка-заглушка или {title,cover,url}.
+   Тексты вставляются как текст (знаки < > & безопасны). Наполнение приходит из content/*.json
+   (см. content-data.js), этот файл только рисует. */
 (function(){
-  function paras(t){return String(t||'').split(/\n\s*\n/).map(function(x){return '<p>'+x+'</p>'}).join('')}
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function paras(t){return String(t||'').split(/\n\s*\n/).map(function(x){return '<p>'+esc(x)+'</p>'}).join('')}
   function attr(t){return String(t||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+  function linkList(links){
+    return '<ul class="sec-links">'+links.map(function(l){
+      var ok=l[1]&&l[1]!=='#';
+      return '<li><a class="sec-links__btn" href="'+attr(ok?l[1]:'#')+'"'+(ok?' target="_blank" rel="noopener"':' aria-disabled="true"')+'>'+esc(l[0])+'</a></li>'}).join('')+'</ul>';
+  }
   function block(b){
     if(Array.isArray(b)){
-      var h=b[0]?'<h3 class="sec-chapter__title" data-mile="'+attr(b[0])+'">'+b[0]+'</h3>':'';
+      var h=b[0]?'<h3 class="sec-chapter__title" data-mile="'+attr(b[0])+'">'+esc(b[0])+'</h3>':'';
       return '<div class="sec-chapter">'+h+paras(b[1])+'</div>';
     }
-    if(b.img) return '<figure class="sec-figure"><img src="'+attr(b.img)+'" alt="'+attr(b.alt)+'" loading="lazy">'+(b.cap?'<figcaption>'+b.cap+'</figcaption>':'')+'</figure>';
-    if(b.links) return '<ul class="sec-links">'+b.links.map(function(l){
-      var ok=l[1]&&l[1]!=='#';
-      return '<li><a class="sec-links__btn" href="'+attr(ok?l[1]:'#')+'"'+(ok?' target="_blank" rel="noopener"':' aria-disabled="true"')+'>'+l[0]+'</a></li>'}).join('')+'</ul>';
-    if(b.quote) return '<blockquote class="sec-quote"><p>'+b.quote+'</p>'+(b.who?'<p class="sec-quote__who">'+b.who+'</p>':'')+'</blockquote>';
+    if(b.img) return '<figure class="sec-figure"><img src="'+attr(b.img)+'" alt="'+attr(b.alt)+'" loading="lazy">'+(b.cap?'<figcaption>'+esc(b.cap)+'</figcaption>':'')+'</figure>';
+    if(b.links) return linkList(b.links);
+    if(b.quote) return '<blockquote class="sec-quote"><p>'+esc(b.quote)+'</p>'+(b.who?'<p class="sec-quote__who">'+esc(b.who)+'</p>':'')+'</blockquote>';
+    if(b.album){
+      /* альбом — та же «глава»: название почерком слева, справа обложка, год, треки и кнопки-ссылки */
+      var a=b.album;
+      return '<div class="sec-chapter sec-album"><h3 class="sec-chapter__title" data-mile="'+attr(a.title)+'">'+esc(a.title)+'</h3>'
+        +(a.year?'<p class="sec-album__year">'+esc(a.year)+'</p>':'')
+        +(a.cover?'<img class="sec-album__cover" src="'+attr(a.cover)+'" alt="'+attr('Обложка альбома «'+(a.title||'')+'»')+'" loading="lazy">':'')
+        +(a.tracks&&a.tracks.length?'<ol class="sec-album__tracks">'+a.tracks.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>':'')
+        +(a.links&&a.links.length?linkList(a.links):'')+'</div>';
+    }
     return '';
   }
   // черновой текст-«рыба», пока Надя не дописала раздел: три главы, чтобы лист был длинным и компас работал
@@ -31,7 +47,7 @@
   ];
   /* шапка раздела: заголовок и вступление (на компьютере стоит в окне района слева, на телефоне — под картинкой района) */
   function head(s){
-    return '<div class="sec-head"><h2 class="sec-title">'+s.n+'</h2>'+(s.lead?'<p class="sec-lead">'+s.lead+'</p>':'')+'</div>';
+    return '<div class="sec-head"><h2 class="sec-title">'+esc(s.n)+'</h2>'+(s.lead?'<p class="sec-lead">'+esc(s.lead)+'</p>':'')+'</div>';
   }
   /* выходные данные — «последняя страница книги» в конце каждого листа. Имена в латинице уточняются. */
   var IMPRINT=[
@@ -48,11 +64,18 @@
     h+='<div class="sec-body">';
     (s.b||[]).forEach(function(b){h+=block(b)});
     if(s.c&&s.c.length) h+='<ul class="sec-cards">'+s.c.map(function(c,i){
-      return '<li class="sec-cards__item"><div class="sec-cards__cover"'+(o.cover?' style="background-image:url('+o.cover+');background-position:'+(20+i*23)%100+'% '+(30+i*17)%100+'%"':'')+'></div><span class="sec-cards__cap">'+c+'</span></li>'}).join('')+'</ul>';
-    if(o.fish!==false) FISH.forEach(function(b){h+=block(b)});
+      if(typeof c==='string') c={title:c};
+      // настоящая обложка — как есть; без неё рисунок района-заглушка, разным кадром у каждой карточки
+      var cover=c.cover
+        ? '<div class="sec-cards__cover sec-cards__cover--img" style="background-image:url('+attr(c.cover)+')"></div>'
+        : '<div class="sec-cards__cover"'+(o.cover?' style="background-image:url('+o.cover+');background-position:'+(20+i*23)%100+'% '+(30+i*17)%100+'%"':'')+'></div>';
+      var card=cover+'<span class="sec-cards__cap">'+esc(c.title)+'</span>';
+      if(c.url) card='<a class="sec-cards__link" href="'+attr(c.url)+'" target="_blank" rel="noopener">'+card+'</a>';
+      return '<li class="sec-cards__item">'+card+'</li>'}).join('')+'</ul>';
+    if(o.fish!==false&&s.sample!==false) FISH.forEach(function(b){h+=block(b)});
     h+='</div>';
     if(o.end) h+=o.end;
-    h+='<footer class="sec-imprint">'+IMPRINT.map(function(t){return '<p>'+t+'</p>'}).join('')+'</footer>';
+    h+='<footer class="sec-imprint">'+((window.TT&&TT.imprint)||IMPRINT).map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'</footer>';
     return h;
   }
 

@@ -16,3 +16,42 @@
   margin: 0 0 0.35em;
   max-width: 30ch;
 }
+
+/* Карточки с настоящей обложкой и ссылкой (из content/sections/*.json). Без cover/url карточки выглядят как раньше. */
+.sec-cards__cover.sec-cards__cover--img,
+#pinner .sec-cards__cover.sec-cards__cover--img {
+  background-size: cover;
+  background-position: center;
+  filter: none;
+}
+
+.sec-cards__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Альбом: глава с обложкой, годом, списком треков и кнопками-ссылками. */
+.sec-album__year {
+  font-style: italic;
+}
+
+.sec-album__cover {
+  display: block;
+  width: min(100%, 280px);
+  height: auto;
+  margin: 4px 0 14px;
+  padding: 6px;
+  background: #fbf5e6;
+  box-shadow: 0 4px 12px rgba(58, 37, 22, 0.28);
+}
+
+.sec-album__tracks {
+  margin: 0 0 14px;
+  padding-left: 1.6em;
+  color: var(--ink2, #4e331d);
+}
+
+.sec-album__tracks li {
+  margin: 0 0 4px;
+}
