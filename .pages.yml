@@ -1,0 +1,368 @@
+# Админка ТингТауна (Pages CMS, https://pagescms.org/docs/configuration/).
+# Файл описывает, что можно править: тексты разделов (content/), общие ссылки и картинки (media/).
+# Сайт читает эти файлы сам (content-data.js); при правке здесь ничего пересобирать не нужно.
+
+media:
+  - name: images
+    label: 'Картинки'
+    icon: Image01
+    input: media/images
+    output: /media/images
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 2MB
+  - name: files
+    label: 'Файлы (PDF и др.)'
+    input: media/files
+    output: /media/files
+    extensions: [pdf, zip, docx]
+    rename: safe
+    maxsize: 10MB
+
+components:
+  section_blocks:
+    type: block
+    list: true
+    blockKey: type
+    description: 'Блоки идут на странице сверху вниз. Порядок меняется перетаскиванием. Кнопка «Добавить» предлагает тип блока.'
+    blocks:
+      - name: chapter
+        label: 'Глава (заголовок и текст)'
+        fields:
+          - name: title
+            label: 'Заголовок'
+            type: string
+            description: 'Короткий заголовок главы. На странице он написан почерком слева.'
+          - name: text
+            label: 'Текст'
+            type: text
+            description: 'Абзацы разделяйте пустой строкой.'
+      - name: album
+        label: 'Альбом'
+        fields:
+          - name: title
+            label: 'Название альбома'
+            type: string
+            required: true
+          - name: year
+            label: 'Год'
+            type: string
+            options:
+              maxlength: 9
+          - name: cover
+            label: 'Обложка'
+            type: image
+            options:
+              media: images
+            description: 'Квадратная картинка. Загрузите прямо здесь, лучше не тяжелее 500 КБ.'
+          - name: tracks
+            label: 'Треки'
+            type: string
+            list: true
+            description: 'Названия по порядку, по одному в поле.'
+          - name: links
+            label: 'Где слушать'
+            type: object
+            list: true
+            fields:
+              - name: title
+                label: 'Подпись на кнопке'
+                type: string
+                description: 'Например, «Яндекс Музыка» или «ВКонтакте».'
+              - name: url
+                label: 'Адрес ссылки'
+                type: string
+                description: 'Скопируйте из адресной строки, начинается с https://'
+      - name: picture
+        label: 'Картинка с подписью'
+        fields:
+          - name: image
+            label: 'Картинка'
+            type: image
+            required: true
+            options:
+              media: images
+            description: 'Загрузите прямо здесь. Лучше не шире 1600 пикселей и не тяжелее 500 КБ.'
+          - name: caption
+            label: 'Подпись'
+            type: string
+            description: 'Под картинкой, почерком.'
+          - name: alt
+            label: 'Описание для незрячих'
+            type: string
+            description: 'Одной фразой, что на картинке. Читают программы озвучивания.'
+      - name: links
+        label: 'Кнопки-ссылки'
+        fields:
+          - name: items
+            label: 'Кнопки'
+            type: object
+            list: true
+            fields:
+              - name: title
+                label: 'Подпись на кнопке'
+                type: string
+                description: 'Например, «Написать нам» или «Техрайдер».'
+              - name: url
+                label: 'Адрес ссылки'
+                type: string
+                description: 'Для сайта — https://…; для почты — mailto:адрес@почта.ru; для телефона — tel:+79990000000.'
+              - name: file
+                label: 'Или файл с сайта'
+                type: file
+                options:
+                  media: files
+                description: 'Если кнопка должна скачивать файл (PDF, архив), выберите его здесь, а адрес ссылки оставьте пустым.'
+      - name: quote
+        label: 'Цитата'
+        fields:
+          - name: text
+            label: 'Текст цитаты'
+            type: text
+          - name: who
+            label: 'Кто сказал'
+            type: string
+
+  section_cards:
+    type: object
+    list: true
+    description: 'Плитки-карточки внизу раздела (видео, работы, события). Сейчас стоят заглушки с названиями, их можно менять и удалять.'
+    fields:
+      - name: title
+        label: 'Название'
+        type: string
+      - name: cover
+        label: 'Обложка'
+        type: image
+        options:
+          media: images
+        description: 'Если не выбрана, остаётся рисунок района.'
+      - name: url
+        label: 'Ссылка'
+        type: string
+        description: 'Куда ведёт карточка (видео, альбом ВКонтакте и т. п.). Можно оставить пустой.'
+
+content:
+  - name: group_sections
+    label: 'Разделы сайта'
+    type: group
+    items:
+      - name: sec_muz
+        label: 'Музыка'
+        type: file
+        path: content/sections/muz.json
+        operations:
+          delete: false
+        fields:
+          - name: lead
+            label: 'Вступление'
+            type: text
+            description: 'Короткий текст под названием раздела. Альбомы и песни. Чтобы добавить альбом: в «Содержании раздела» нажмите «Добавить» → «Альбом».'
+          - name: blocks
+            label: 'Содержание раздела'
+            component: section_blocks
+          - name: cards
+            label: 'Карточки'
+            component: section_cards
+          - name: sample
+            label: 'Показывать черновые главы-образцы внизу'
+            type: boolean
+            description: 'Пока раздел не заполнен, внизу стоят три черновые главы-образца. Когда напишете свой текст, выключите.'
+      - name: sec_hud
+        label: 'Хижина художника'
+        type: file
+        path: content/sections/hud.json
+        operations:
+          delete: false
+        fields:
+          - name: lead
+            label: 'Вступление'
+            type: text
+            description: 'Короткий текст под названием раздела. Рисунки, обложки и работы друзей.'
+          - name: blocks
+            label: 'Содержание раздела'
+            component: section_blocks
+          - name: cards
+            label: 'Карточки'
+            component: section_cards
+          - name: sample
+            label: 'Показывать черновые главы-образцы внизу'
+            type: boolean
+            description: 'Пока раздел не заполнен, внизу стоят три черновые главы-образца. Когда напишете свой текст, выключите.'
+      - name: sec_foto
+        label: 'Фото'
+        type: file
+        path: content/sections/foto.json
+        operations:
+          delete: false
+        fields:
+          - name: lead
+            label: 'Вступление'
+            type: text
+            description: 'Короткий текст под названием раздела. Фотоальбомы: одно событие — один альбом. Кадры добавляйте блоком «Картинка с подписью».'
+          - name: blocks
+            label: 'Содержание раздела'
+            component: section_blocks
+          - name: cards
+            label: 'Карточки'
+            component: section_cards
+          - name: sample
+            label: 'Показывать черновые главы-образцы внизу'
+            type: boolean
+            description: 'Пока раздел не заполнен, внизу стоят три черновые главы-образца. Когда напишете свой текст, выключите.'
+      - name: sec_teatr
+        label: 'Кинотеатр'
+        type: file
+        path: content/sections/teatr.json
+        operations:
+          delete: false
+        fields:
+          - name: lead
+            label: 'Вступление'
+            type: text
+            description: 'Короткий текст под названием раздела. Видео с концертов и спектаклей. Ссылку на видео добавьте в «Карточки» (поле «Ссылка») или блоком «Кнопки-ссылки».'
+          - name: blocks
+            label: 'Содержание раздела'
+            component: section_blocks
+          - name: cards
+            label: 'Карточки'
+            component: section_cards
+          - name: sample
+            label: 'Показывать черновые главы-образцы внизу'
+            type: boolean
+            description: 'Пока раздел не заполнен, внизу стоят три черновые главы-образца. Когда напишете свой текст, выключите.'
+      - name: sec_salon
+        label: 'Литературный салон'
+        type: file
+        path: content/sections/salon.json
+        operations:
+          delete: false
+        fields:
+          - name: lead
+            label: 'Вступление'
+            type: text
+            description: 'Короткий текст под названием раздела. Тексты песен, стихи и рассказы. Каждый текст — блок «Глава».'
+          - name: blocks
+            label: 'Содержание раздела'
+            component: section_blocks
+          - name: cards
+            label: 'Карточки'
+            component: section_cards
+          - name: sample
+            label: 'Показывать черновые главы-образцы внизу'
+            type: boolean
+            description: 'Пока раздел не заполнен, внизу стоят три черновые главы-образца. Когда напишете свой текст, выключите.'
+      - name: sec_verih
+        label: 'Мифология'
+        type: file
+        path: content/sections/verih.json
+        operations:
+          delete: false
+        fields:
+          - name: lead
+            label: 'Вступление'
+            type: text
+            description: 'Короткий текст под названием раздела. Сказка о ТингТауне. Каждая глава — блок «Глава», между ними можно ставить «Картинку с подписью».'
+          - name: blocks
+            label: 'Содержание раздела'
+            component: section_blocks
+          - name: cards
+            label: 'Карточки'
+            component: section_cards
+          - name: sample
+            label: 'Показывать черновые главы-образцы внизу'
+            type: boolean
+            description: 'Пока раздел не заполнен, внизу стоят три черновые главы-образца. Когда напишете свой текст, выключите.'
+      - name: sec_adr
+        label: 'Адресный стол'
+        type: file
+        path: content/sections/adr.json
+        operations:
+          delete: false
+        fields:
+          - name: lead
+            label: 'Вступление'
+            type: text
+            description: 'Короткий текст под названием раздела. Состав группы и контакты. Почту, телефон и соцсети добавляйте блоком «Кнопки-ссылки».'
+          - name: blocks
+            label: 'Содержание раздела'
+            component: section_blocks
+          - name: cards
+            label: 'Карточки'
+            component: section_cards
+          - name: sample
+            label: 'Показывать черновые главы-образцы внизу'
+            type: boolean
+            description: 'Пока раздел не заполнен, внизу стоят три черновые главы-образца. Когда напишете свой текст, выключите.'
+      - name: sec_afisha
+        label: 'Афиша'
+        type: file
+        path: content/sections/afisha.json
+        operations:
+          delete: false
+        fields:
+          - name: lead
+            label: 'Вступление'
+            type: text
+            description: 'Короткий текст под названием раздела. Концерты. Каждый концерт — блок «Глава»: в заголовке дата и место, в тексте подробности.'
+          - name: blocks
+            label: 'Содержание раздела'
+            component: section_blocks
+          - name: cards
+            label: 'Карточки'
+            component: section_cards
+          - name: sample
+            label: 'Показывать черновые главы-образцы внизу'
+            type: boolean
+            description: 'Пока раздел не заполнен, внизу стоят три черновые главы-образца. Когда напишете свой текст, выключите.'
+      - name: sec_gost
+        label: 'Гостиница'
+        type: file
+        path: content/sections/gost.json
+        operations:
+          delete: false
+        fields:
+          - name: lead
+            label: 'Вступление'
+            type: text
+            description: 'Короткий текст под названием раздела. Проекты, где играют музыканты ТингТауна.'
+          - name: blocks
+            label: 'Содержание раздела'
+            component: section_blocks
+          - name: cards
+            label: 'Карточки'
+            component: section_cards
+          - name: sample
+            label: 'Показывать черновые главы-образцы внизу'
+            type: boolean
+            description: 'Пока раздел не заполнен, внизу стоят три черновые главы-образца. Когда напишете свой текст, выключите.'
+  - name: group_common
+    label: 'Общее'
+    type: group
+    items:
+      - name: site
+        label: 'Общие ссылки и подпись внизу'
+        type: file
+        path: content/site.json
+        operations:
+          delete: false
+        fields:
+          - name: vk
+            label: 'Беседа ВКонтакте (кнопка «Тинг» на карте)'
+            type: string
+            description: 'Ссылка на беседу, начинается с https://. Пока пусто, по нажатию на «Тинг» появляется подсказка.'
+          - name: imprint
+            label: 'Строки внизу каждой страницы раздела'
+            type: string
+            list: true
+            description: 'Выходные данные: авторство музыки, карты, фотографий, сайта. Квадратные скобки [ ] — места, где нужно вписать имя.'
+
+settings:
+  content:
+    merge: true
+  commit:
+    templates:
+      create: 'Добавлено: {path} (Pages CMS)'
+      update: 'Изменено: {path} (Pages CMS)'
+      delete: 'Удалено: {path} (Pages CMS)'
+      rename: 'Переименовано: {oldPath} → {newPath} (Pages CMS)'
